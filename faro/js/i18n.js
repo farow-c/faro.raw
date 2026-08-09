@@ -19,11 +19,12 @@ const translations = {
     commissions_notify: "To be notified when commissions open:",
     notify_btn: "notify me",
     notify_placeholder: "your email",
-    copied: "copied.",
     medium: "graphite on paper",
     back_to_works: "← works",
     move_to_explore: "— move your torch to explore —",
     move_to_explore_mobile: "— tilt or drag to explore —",
+    contact_instagram: "Instagram — @faro.raw",
+    contact_tiktok: "TikTok — @faro.raw",
   },
   fr: {
     enter: "entrer ?",
@@ -45,11 +46,12 @@ const translations = {
     commissions_notify: "Pour être notifié·e à la réouverture :",
     notify_btn: "me notifier",
     notify_placeholder: "votre email",
-    copied: "copié.",
     medium: "graphite sur papier",
     back_to_works: "← œuvres",
     move_to_explore: "— déplacez votre torche pour explorer —",
     move_to_explore_mobile: "— inclinez ou glissez pour explorer —",
+    contact_instagram: "Instagram — @faro.raw",
+    contact_tiktok: "TikTok — @faro.raw",
   }
 };
 
