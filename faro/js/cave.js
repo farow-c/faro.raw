@@ -2,7 +2,7 @@
   "use strict";
 
   /* ============================================================
-     WORKS DATA — all 18 pieces
+     WORKS DATA — all 19 pieces
      Canvas is 4x viewport width, 3x viewport height.
      ============================================================ */
   const CAVE_WORKS = [
@@ -23,7 +23,8 @@
     { file: "knight.jpg", title: "knight", slug: "knight" },
     { file: "as-one.jpg", title: "as one", slug: "as-one" },
     { file: "une-belle-brochette.jpg", title: "une belle brochette", slug: "une-belle-brochette" },
-    { file: "portrait.jpg", title: "portrait", slug: "portrait" }
+    { file: "portrait.jpg", title: "portrait", slug: "portrait" },
+    { file: "faith.jpg", title: "faith", slug: "faith" }
   ];
 
   const caveContent = document.getElementById("cave-content");
@@ -65,8 +66,9 @@
     // mobile gets its own canvas scale, grid, node size and clearance —
     // a smaller viewport needs a proportionally bigger multiplier and
     // finer-grained zones for the spread to actually read as spread
-    const GRID_COLS = isTouchPrimary ? 4 : 6;
-    const GRID_ROWS = isTouchPrimary ? 5 : 3; // 4x5 = 20 zones (18 used, 2 empty) on mobile
+    const GRID_COLS = isTouchPrimary ? 4 : 7;
+    const GRID_ROWS = isTouchPrimary ? 5 : 3; // desktop 7x3 = 21 zones (19 used, 2 empty)
+    // mobile 4x5 = 20 zones (19 used, 1 empty)
     CAVE_WIDTH = Math.round(vw * (isTouchPrimary ? 5 : 4));
     CAVE_HEIGHT = Math.round(vh * (isTouchPrimary ? 4 : 3));
 
@@ -187,7 +189,7 @@
       }
 
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.07;
+      this.master.gain.value = 0.18;
       this.master.connect(this.ctx.destination);
 
       const lfo = this.ctx.createOscillator();

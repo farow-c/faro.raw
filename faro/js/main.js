@@ -73,24 +73,6 @@
     }
   });
 
-  /* ---------- contact page: copy email ---------- */
-  const emailBtn = document.getElementById("contact-email");
-  if (emailBtn) {
-    const copiedMsg = document.getElementById("copied-msg");
-    emailBtn.addEventListener("click", async () => {
-      const email = emailBtn.textContent.trim();
-      try {
-        await navigator.clipboard.writeText(email);
-      } catch (err) {
-        /* clipboard unavailable — silently ignore */
-      }
-      if (copiedMsg) {
-        copiedMsg.classList.add("show");
-        setTimeout(() => copiedMsg.classList.remove("show"), 2000);
-      }
-    });
-  }
-
   /* ---------- commissions: notify form ---------- */
   const notifyForm = document.getElementById("notify-form");
   if (notifyForm) {

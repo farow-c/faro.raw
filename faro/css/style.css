@@ -109,7 +109,7 @@ body.page-ready {
 }
 
 .site-nav .nav-brand span {
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: -0.01em;
   color: var(--color-blood);
 }
@@ -118,7 +118,7 @@ body.page-ready {
   display: flex;
   align-items: center;
   gap: 0.4em;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--color-blood);
 }
 
@@ -183,7 +183,7 @@ body.page-ready {
   position: absolute;
   top: 6.5rem;
   left: 3rem;
-  font-size: 13px;
+  font-size: 17px;
   opacity: 0.35;
 }
 
@@ -261,7 +261,7 @@ body.page-ready {
 
 .work-card .work-title {
   margin-top: 0.6rem;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-blood);
   opacity: 0.65;
 }
@@ -358,7 +358,7 @@ body.page-ready {
 }
 
 .about-wrap p {
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.9;
   opacity: 0.8;
   margin-bottom: 1.4em;
@@ -383,37 +383,36 @@ body.page-ready {
 }
 
 .contact-email {
-  font-size: 15px;
+  font-size: 18px;
   color: var(--color-blood);
-  transition: color 400ms ease;
-  cursor: pointer;
-  background: none;
-  border: none;
   font-family: inherit;
   font-style: italic;
+  text-decoration: none;
+  transition: opacity 400ms ease;
 }
 
 .contact-email:hover {
-  color: var(--color-blood);
-}
-
-.copied-msg {
-  font-size: 9px;
-  margin-top: 0.6rem;
-  opacity: 0;
-  transition: opacity 300ms ease;
-}
-
-.copied-msg.show {
   opacity: 0.7;
+  text-decoration: underline;
 }
 
 .social-links {
   margin-top: 2rem;
   display: flex;
-  gap: 1.5rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
   font-size: 12px;
+}
+
+.social-links a {
+  color: var(--color-blood);
   opacity: 0.5;
+  transition: opacity 300ms ease;
+}
+
+.social-links a:hover {
+  opacity: 0.85;
 }
 
 /* ---------- COMMISSIONS PAGE ---------- */
@@ -432,7 +431,7 @@ body.page-ready {
 }
 
 .commissions-wrap p {
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1.8;
   margin-bottom: 1.4em;
 }
@@ -500,10 +499,10 @@ body.page-ready {
   position: fixed;
   top: 50%;
   left: 50%;
-  width: 35vw;
+  width: 55vw;
   height: auto;
   z-index: 1;
-  opacity: 0.06;
+  opacity: 0.12;
   pointer-events: none;
   transform: translate(-50%, -50%) scale(1);
   transform-origin: center center;
@@ -533,7 +532,7 @@ body.page-ready {
   margin-bottom: 3rem;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-style: italic;
-  font-size: 18px;
+  font-size: 28px;
   letter-spacing: 0.25em;
   color: var(--color-blood);
   opacity: 0.75;
@@ -609,7 +608,7 @@ body.page-ready {
 
 .enter-label {
   margin-top: 1.5rem;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.35em;
   color: var(--color-blood);
   animation: enter-pulse 3.5s ease-in-out infinite;
@@ -633,7 +632,7 @@ body.page-ready {
   bottom: 5rem;
   transform: translateX(-50%);
   z-index: 50;
-  font-size: 10px;
+  font-size: 14px;
   color: var(--color-blood);
   opacity: 0;
   pointer-events: none;
@@ -753,7 +752,7 @@ body.page-ready {
 
 .work-node .label {
   margin-top: 0.5rem;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-blood);
   opacity: 0.4;
   transition: opacity 200ms ease;
