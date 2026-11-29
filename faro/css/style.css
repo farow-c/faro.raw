@@ -118,7 +118,7 @@ body.page-ready {
   display: flex;
   align-items: center;
   gap: 0.4em;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-blood);
 }
 
@@ -144,7 +144,7 @@ body.page-ready {
 
 .site-nav .lang-toggle {
   margin-left: 1.2rem;
-  font-size: 9px;
+  font-size: 14px;
   opacity: 0.85;
   display: flex;
   gap: 0.3em;
@@ -155,7 +155,7 @@ body.page-ready {
   border: none;
   font-family: inherit;
   font-style: italic;
-  font-size: 9px;
+  font-size: 14px;
   color: var(--color-blood);
   opacity: 0.35;
   cursor: pointer;
@@ -266,19 +266,12 @@ body.page-ready {
   opacity: 0.65;
 }
 
-.work-card .work-medium {
-  font-size: 9px;
-  color: var(--color-blood);
-  opacity: 0.35;
-  margin-top: 0.15rem;
-}
-
 /* ---------- WORK DETAIL PAGE ---------- */
 .back-arrow {
   position: absolute;
   top: 6.5rem;
   left: 3rem;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-blood);
   opacity: 0.4;
   transition: opacity 300ms ease;
@@ -325,13 +318,6 @@ body.page-ready {
   opacity: 0.85;
 }
 
-.work-detail-medium {
-  font-size: 10px;
-  color: var(--color-blood);
-  opacity: 0.35;
-  margin-top: 0.4rem;
-}
-
 .work-detail-description {
   margin-top: 2rem;
   max-width: 480px;
@@ -362,6 +348,11 @@ body.page-ready {
   line-height: 1.9;
   opacity: 0.8;
   margin-bottom: 1.4em;
+}
+
+.about-wrap .about-soon {
+  font-style: italic;
+  opacity: 0.4;
 }
 
 .heart-mark {
@@ -626,108 +617,70 @@ body.page-ready {
   50% { opacity: 0.75; }
 }
 
-.cave-hint {
-  position: fixed;
-  left: 50%;
-  bottom: 5rem;
-  transform: translateX(-50%);
-  z-index: 50;
-  font-size: 14px;
-  color: var(--color-blood);
-  opacity: 0;
-  pointer-events: none;
-  white-space: nowrap;
-  text-align: center;
-}
-
-.cave-hint.playing {
-  /* 1s fade in, 5s hold, 1s fade out = 7s total */
-  animation: cave-hint-cycle 7000ms ease forwards;
-}
-
-@keyframes cave-hint-cycle {
-  0% { opacity: 0; }
-  14.2857% { opacity: 0.45; }
-  85.7143% { opacity: 0.45; }
-  100% { opacity: 0; }
-}
-
-.cave-compass {
+/* ---------- cave: sound toggle (bottom left) ---------- */
+.sound-toggle {
   display: none;
   position: fixed;
-  right: 2rem;
-  bottom: 2.75rem;
-  z-index: 40;
-  width: 44px;
-  height: 44px;
-  color: var(--color-blood);
-  opacity: 0.2;
-  font-size: 10px;
-  line-height: 1;
-  pointer-events: none;
-  user-select: none;
-}
-
-.cave-compass span {
-  position: absolute;
-}
-
-.cave-compass .arrow-up {
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.cave-compass .arrow-down {
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.cave-compass .arrow-left {
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.cave-compass .arrow-right {
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.cave-nav {
-  position: fixed;
-  bottom: 2.5rem;
-  left: 0;
-  width: 100%;
-  text-align: center;
+  left: 1.6rem;
+  bottom: 1.6rem;
   z-index: 50;
-  font-size: 9px;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #9B1C1C;
+  opacity: 0.5;
+  cursor: pointer;
+  line-height: 0;
+  transition: opacity 300ms ease;
+}
+
+.sound-toggle.visible {
+  display: block;
+}
+
+.sound-toggle:hover,
+.sound-toggle:focus-visible {
+  opacity: 1;
+  outline: none;
+}
+
+.sound-toggle svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.sound-toggle .icon-off,
+.sound-toggle.is-muted .icon-on {
+  display: none;
+}
+
+.sound-toggle.is-muted .icon-off {
+  display: block;
+}
+
+/* ---------- cave: the only way out, appears after 8s ---------- */
+.cave-exit {
+  position: fixed;
+  left: 50%;
+  bottom: 2.5rem;
+  transform: translateX(-50%);
+  z-index: 50;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-style: italic;
+  font-size: 13px;
+  color: #9B1C1C;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 1200ms ease;
+  cursor: pointer;
+  transition: opacity 2000ms ease;
 }
 
-.cave-nav.visible {
-  opacity: 1;
-  pointer-events: all;
-}
-
-.cave-nav a {
-  opacity: 0.25;
-  transition: opacity 300ms ease;
-  margin: 0 0.3em;
-}
-
-.cave-nav a:hover {
-  opacity: 0.7;
-}
-
-.cave-nav .sep {
-  color: var(--color-blood);
-  opacity: 0.5;
-  margin: 0 0.4em;
+.cave-exit.visible {
+  opacity: 0.4;
+  pointer-events: auto;
 }
 
 .work-node {
