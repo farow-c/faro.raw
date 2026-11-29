@@ -32,6 +32,7 @@
   let CAVE_WIDTH = 0;
   let CAVE_HEIGHT = 0;
   let caveBuilt = false;
+  let caveNodes = []; // cached { node, frame, label, glimpse } — read every frame
 
   /* ---------- shared page-transition veil (same fade as main.js) ---------- */
   function transitionTo(href) {
@@ -47,13 +48,6 @@
     }, 300);
   }
 
-  document.querySelectorAll("#cave-nav a[href]").forEach((a) => {
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      transitionTo(a.getAttribute("href"));
-    });
-  });
-
   // built lazily (on first cave entry) so window dimensions are
   // guaranteed to be real by then, never 0 from an early script eval
   function buildCave() {
@@ -67,8 +61,9 @@
     // a smaller viewport needs a proportionally bigger multiplier and
     // finer-grained zones for the spread to actually read as spread
     const GRID_COLS = isTouchPrimary ? 4 : 7;
-    const GRID_ROWS = isTouchPrimary ? 5 : 3; // desktop 7x3 = 21 zones (19 used, 2 empty)
-    // mobile 4x5 = 20 zones (19 used, 1 empty)
+    const GRID_ROWS = isTouchPrimary ? 6 : 3; // desktop 7x3 = 21 zones, mobile 4x6 = 24 zones.
+    // Zones overlapping the first screen are kept free for the 3
+    // "glimpse" works (see below); the other 16 fill the remaining zones.
     CAVE_WIDTH = Math.round(vw * (isTouchPrimary ? 5 : 4));
     CAVE_HEIGHT = Math.round(vh * (isTouchPrimary ? 4 : 3));
 
@@ -91,9 +86,48 @@
     const zoneW = usableW / GRID_COLS;
     const zoneH = usableH / GRID_ROWS;
 
-    CAVE_WORKS.forEach((work, i) => {
-      const col = i % GRID_COLS;
-      const row = Math.floor(i / GRID_COLS);
+    // the first screen, in cave coordinates (centerCaveScroll lands here)
+    const view = {
+      left: (CAVE_WIDTH - vw) / 2,
+      top: (CAVE_HEIGHT - vh) / 2,
+      right: (CAVE_WIDTH + vw) / 2,
+      bottom: (CAVE_HEIGHT + vh) / 2
+    };
+
+    // 3 works, picked fresh each visit, already half-lit on arrival —
+    // as if someone passed through before. Placed inside the first screen.
+    const shuffled = CAVE_WORKS.slice().sort(() => Math.random() - 0.5);
+    const glimpses = shuffled.slice(0, 3);
+    const rest = CAVE_WORKS.filter((w) => !glimpses.includes(w));
+
+    // node centers as fractions of the first screen (no overlaps)
+    const GLIMPSE_SPOTS = isTouchPrimary
+      ? [[0.27, 0.22], [0.73, 0.47], [0.3, 0.76]]
+      : [[0.22, 0.32], [0.52, 0.66], [0.8, 0.3]];
+    const GJ = isTouchPrimary ? 8 : 18; // small jitter so it never looks laid out on a grid
+
+    glimpses.forEach((work, i) => {
+      const cx = view.left + GLIMPSE_SPOTS[i][0] * vw + (Math.random() * 2 - 1) * GJ;
+      const cy = view.top + GLIMPSE_SPOTS[i][1] * vh + (Math.random() * 2 - 1) * GJ;
+      const node = addNode(work, cx - NODE_W / 2, cy - NODE_H / 2);
+      node.classList.add("glimpse");
+    });
+
+    // zones that touch the first screen stay empty of grid works
+    const freeZones = [];
+    for (let row = 0; row < GRID_ROWS; row++) {
+      for (let col = 0; col < GRID_COLS; col++) {
+        const zx = PAD + col * zoneW;
+        const zy = PAD + row * zoneH;
+        const touchesView = zx < view.right && zx + zoneW > view.left && zy < view.bottom && zy + zoneH > view.top;
+        if (!touchesView) freeZones.push({ col, row });
+      }
+    }
+
+    rest.forEach((work, i) => {
+      const zone = freeZones[i % freeZones.length];
+      const col = zone.col;
+      const row = zone.row;
       const zoneX = PAD + col * zoneW;
       const zoneY = PAD + row * zoneH;
       const centerX = zoneX + zoneW / 2;
@@ -114,6 +148,18 @@
       left = Math.max(minLeft, Math.min(left, Math.max(minLeft, maxLeft)));
       top = Math.max(minTop, Math.min(top, Math.max(minTop, maxTop)));
 
+      addNode(work, left, top);
+    });
+
+    caveNodes = Array.from(caveContent.querySelectorAll(".work-node")).map((node) => ({
+      node,
+      frame: node.querySelector(".frame"),
+      label: node.querySelector(".label"),
+      glimpse: node.classList.contains("glimpse")
+    }));
+  }
+
+  function addNode(work, left, top) {
       const node = document.createElement("a");
       node.className = "work-node";
       node.href = `work-${work.slug}.html`;
@@ -135,7 +181,7 @@
         transitionTo(node.getAttribute("href"));
       });
       caveContent.appendChild(node);
-    });
+      return node;
   }
 
   function centerCaveScroll() {
@@ -156,8 +202,10 @@
     cycleLength: 1.035, // ~58 BPM
     dubOffset: 0.25,
     started: false,
+    muted: readMuted(),
+    out: null, // mute stage, between the heartbeat and the speakers
 
-    // must be called synchronously from within the "enter ?" click
+    // must be called synchronously from within the "enter." click
     // handler — never before, never in a setTimeout. iOS Safari only
     // grants audio output to an AudioContext that is both created AND
     // resumed inside the actual gesture's call stack; creating it later
@@ -188,9 +236,13 @@
         this.ctx.resume();
       }
 
+      this.out = this.ctx.createGain();
+      this.out.gain.value = this.muted ? 0 : 1;
+      this.out.connect(this.ctx.destination);
+
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.18;
-      this.master.connect(this.ctx.destination);
+      this.master.connect(this.out);
 
       const lfo = this.ctx.createOscillator();
       lfo.frequency.value = 0.05;
@@ -230,6 +282,17 @@
       }
     },
 
+    setMuted(muted) {
+      this.muted = muted;
+      try { localStorage.setItem("faro_muted", muted ? "1" : "0"); } catch (err) { /* private mode */ }
+      if (this.ctx && this.out) {
+        const t = this.ctx.currentTime;
+        this.out.gain.cancelScheduledValues(t);
+        this.out.gain.setTargetAtTime(muted ? 0 : 1, t, 0.08); // soft, no click
+      }
+      if (!muted && this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+    },
+
     // 0..1 envelope value driving the ambient heart's scale/opacity,
     // built from the same lub-dub timing as the audio so they read as
     // one pulse — derived from wall-clock, not the audio graph itself
@@ -241,6 +304,10 @@
       return Math.max(lub, dub);
     }
   };
+
+  function readMuted() {
+    try { return localStorage.getItem("faro_muted") === "1"; } catch (err) { return false; }
+  }
 
   function pulseEnvelope(t, onset) {
     const dt = t - onset;
@@ -262,7 +329,14 @@
 
   let torchX = window.innerWidth / 2;
   let torchY = window.innerHeight / 2;
-  let baseRadius = isTouchPrimary ? 220 : 170;
+  // torch radius: 180px at rest, widening to 240px when drawn toward a
+  // work (mobile keeps the same 4:3 ratio on its larger base light)
+  const RADIUS_REST = isTouchPrimary ? 220 : 180;
+  const RADIUS_DRAWN = isTouchPrimary ? 293 : 240;
+  const MAGNET_RANGE = 150; // px from a work's center where the pull begins
+  let litX = torchX; // where the light actually is (lags behind the pointer)
+  let litY = torchY;
+  let radiusNow = RADIUS_REST;
   let lastPointerTime = 0;
   let running = false;
   let startTime = 0;
@@ -365,6 +439,12 @@
     return Math.hypot(px - cx, py - cy);
   }
 
+  // the first-screen works keep a faint warm glow of their own,
+  // independent of the torch — the trace of an earlier visitor
+  const GLIMPSE_RADIUS = 300;
+  const GLIMPSE_REVEAL = 0.15; // how much of the darkness is lifted
+  const GLIMPSE_GLOW = "rgba(255,170,80,0.15)"; // warm amber
+
   function drawFrame(now) {
     if (!running) return;
     const w = window.innerWidth;
@@ -373,8 +453,7 @@
     updateAmbientHeart(now);
 
     // on touch, the torch stays put at screen center — the world moves
-    // around it instead (gyro tilt or a plain drag), which is what makes
-    // exploring by hand feel natural instead of chasing a moving light
+    // around it instead (gyro tilt or a plain drag)
     let px, py;
     if (isTouchPrimary) {
       px = w / 2;
@@ -390,18 +469,54 @@
       }
     }
 
+    // read node positions once per frame
+    const rects = caveNodes.map((n) => n.frame.getBoundingClientRect());
+
+    // magnetism: find the nearest work center to where the light is
+    let pull = 0; // 0 = free, 1 = right on a work
+    let pullX = 0;
+    let pullY = 0;
+    let nearest = Infinity;
+    rects.forEach((r) => {
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const d = Math.hypot(litX - cx, litY - cy);
+      if (d < nearest) {
+        nearest = d;
+        pullX = cx;
+        pullY = cy;
+      }
+    });
+    if (nearest < MAGNET_RANGE) {
+      const k = 1 - nearest / MAGNET_RANGE;
+      pull = k * k * (3 - 2 * k); // smoothstep, no hard edge
+    }
+
+    if (isTouchPrimary) {
+      litX = px;
+      litY = py;
+    } else {
+      // the light follows the pointer, but slows near a work and leans
+      // slightly toward its center — as if it were drawn to it
+      const targetX = px + (pullX - px) * 0.18 * pull;
+      const targetY = py + (pullY - py) * 0.18 * pull;
+      const follow = 0.32 - 0.24 * pull; // 0.32 free → 0.08 near a work
+      litX += (targetX - litX) * follow;
+      litY += (targetY - litY) * follow;
+    }
+    const radiusTarget = RADIUS_REST + (RADIUS_DRAWN - RADIUS_REST) * pull;
+    radiusNow += (radiusTarget - radiusNow) * 0.06;
+
     // parallax: content shifts opposite the torch's offset from center,
     // lerped toward its target each frame — never snaps, always smooth.
-    // On touch with gyro active, tilt drives the target instead; with no
-    // gyro, this settles to (0,0) and touch-drag (native scroll) takes over.
     if (caveContent) {
       let targetX, targetY;
       if (isTouchPrimary && gyroActive) {
         targetX = gyroTargetX;
         targetY = gyroTargetY;
       } else {
-        targetX = -(px - w / 2) * PARALLAX_FACTOR;
-        targetY = -(py - h / 2) * PARALLAX_FACTOR;
+        targetX = -(litX - w / 2) * PARALLAX_FACTOR;
+        targetY = -(litY - h / 2) * PARALLAX_FACTOR;
       }
       parallaxX += (targetX - parallaxX) * PARALLAX_LERP;
       parallaxY += (targetY - parallaxY) * PARALLAX_LERP;
@@ -409,58 +524,85 @@
     }
 
     const flicker = Math.sin(now * 0.006) * 8 + Math.sin(now * 0.013) * 4;
-    const radius = baseRadius + flicker;
+    const radius = radiusNow + flicker;
+    const lx = litX;
+    const ly = litY;
 
     ctx.clearRect(0, 0, w, h);
 
-    // darkness layer — fully opaque, or bright artwork pixels (near-white
-    // highlights) bleed through as faint rectangular ghosts everywhere,
-    // not just under the torch. Only the hole below should reveal anything.
+    // darkness layer — fully opaque, so only the holes reveal anything
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = "rgb(8,8,8)";
     ctx.fillRect(0, 0, w, h);
 
-    // punch the torch hole
     ctx.globalCompositeOperation = "destination-out";
-    const holeGrad = ctx.createRadialGradient(px, py, 0, px, py, radius);
+
+    // the glimpses: a faint, steady opening around each first-screen work
+    caveNodes.forEach((n, i) => {
+      if (!n.glimpse) return;
+      const r = rects[i];
+      const gx = r.left + r.width / 2;
+      const gy = r.top + r.height / 2;
+      if (gx < -GLIMPSE_RADIUS || gx > w + GLIMPSE_RADIUS || gy < -GLIMPSE_RADIUS || gy > h + GLIMPSE_RADIUS) return;
+      const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, GLIMPSE_RADIUS);
+      g.addColorStop(0, `rgba(0,0,0,${GLIMPSE_REVEAL})`);
+      g.addColorStop(0.55, `rgba(0,0,0,${GLIMPSE_REVEAL * 0.8})`);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(gx - GLIMPSE_RADIUS, gy - GLIMPSE_RADIUS, GLIMPSE_RADIUS * 2, GLIMPSE_RADIUS * 2);
+    });
+
+    // punch the torch hole
+    const holeGrad = ctx.createRadialGradient(lx, ly, 0, lx, ly, radius);
     holeGrad.addColorStop(0, "rgba(0,0,0,1)");
     holeGrad.addColorStop(0.35, "rgba(0,0,0,0.9)");
     holeGrad.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = holeGrad;
     ctx.beginPath();
-    ctx.arc(px, py, radius, 0, Math.PI * 2);
+    ctx.arc(lx, ly, radius, 0, Math.PI * 2);
     ctx.fill();
 
-    // warm ambient glow
+    // warm glows: the torch's, and the glimpses' amber halo
     ctx.globalCompositeOperation = "lighter";
-    const glowGrad = ctx.createRadialGradient(px, py, 0, px, py, radius * 0.8);
+    const glowGrad = ctx.createRadialGradient(lx, ly, 0, lx, ly, radius * 0.8);
     glowGrad.addColorStop(0, "rgba(255,200,130,0.10)");
     glowGrad.addColorStop(1, "rgba(255,200,130,0)");
     ctx.fillStyle = glowGrad;
     ctx.beginPath();
-    ctx.arc(px, py, radius * 0.8, 0, Math.PI * 2);
+    ctx.arc(lx, ly, radius * 0.8, 0, Math.PI * 2);
     ctx.fill();
+
+    caveNodes.forEach((n, i) => {
+      if (!n.glimpse) return;
+      const r = rects[i];
+      const gx = r.left + r.width / 2;
+      const gy = r.top + r.height / 2;
+      if (gx < -GLIMPSE_RADIUS || gx > w + GLIMPSE_RADIUS || gy < -GLIMPSE_RADIUS || gy > h + GLIMPSE_RADIUS) return;
+      const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, GLIMPSE_RADIUS);
+      g.addColorStop(0, GLIMPSE_GLOW);
+      g.addColorStop(1, "rgba(255,170,80,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(gx - GLIMPSE_RADIUS, gy - GLIMPSE_RADIUS, GLIMPSE_RADIUS * 2, GLIMPSE_RADIUS * 2);
+    });
 
     ctx.globalCompositeOperation = "source-over";
 
     // light the work nodes near the torch, and only show the
     // pointer cursor where the torch actually reveals a piece
-    document.querySelectorAll(".work-node").forEach((node) => {
-      const rect = node.getBoundingClientRect();
-      const dist = distToRect(px, py, rect);
-      const frame = node.querySelector(".frame");
-      const label = node.querySelector(".label");
-      const lit = dist < radius * 1.1;
+    caveNodes.forEach((n, i) => {
+      const lit = distToRect(lx, ly, rects[i]) < radius * 1.1;
+      if (lit === n.lit) return; // only touch styles when the state flips
+      n.lit = lit;
       if (lit) {
-        frame.style.boxShadow = "0 0 22px 4px rgba(255,190,120,0.35)";
-        frame.style.borderColor = "rgba(255,200,130,0.45)";
-        label.style.opacity = "0.9";
-        node.style.cursor = "pointer";
+        n.frame.style.boxShadow = "0 0 22px 4px rgba(255,190,120,0.35)";
+        n.frame.style.borderColor = "rgba(255,200,130,0.45)";
+        n.label.style.opacity = "0.9";
+        n.node.style.cursor = "pointer";
       } else {
-        frame.style.boxShadow = "none";
-        frame.style.borderColor = "rgba(232,221,208,0.1)";
-        label.style.opacity = "0.4";
-        node.style.cursor = "none";
+        n.frame.style.boxShadow = "none";
+        n.frame.style.borderColor = "rgba(232,221,208,0.1)";
+        n.label.style.opacity = "0.4";
+        n.node.style.cursor = "none";
       }
     });
 
@@ -494,20 +636,45 @@
      apart, revealing the void that swallows the screen
      ============================================================ */
   const entryScreen = document.getElementById("entry-screen");
-  const caveNav = document.getElementById("cave-nav");
-  const caveHint = document.getElementById("cave-hint");
-  const caveCompass = document.getElementById("cave-compass");
+  const caveExit = document.getElementById("cave-exit");
+  const soundToggle = document.getElementById("sound-toggle");
 
-  // fires once per session — a fresh page load or a return trip via
-  // the nav's "skip entry" path will not show it again once dismissed
-  function showCaveHintOnce() {
-    if (!caveHint) return;
-    if (sessionStorage.getItem("faro_hint_shown") === "1") return;
-    sessionStorage.setItem("faro_hint_shown", "1");
-    if (typeof i18n !== "undefined") {
-      caveHint.textContent = i18n.t(isTouchPrimary ? "move_to_explore_mobile" : "move_to_explore");
-    }
-    caveHint.classList.add("playing");
+  /* ---------- sound toggle: heart = on, crossed heart = off ---------- */
+  function renderSoundToggle() {
+    if (!soundToggle) return;
+    // no audio yet (a return trip skips the entry click) reads as silent
+    const silent = Heartbeat.muted || !Heartbeat.ctx;
+    soundToggle.classList.toggle("is-muted", silent);
+    soundToggle.setAttribute("aria-label", silent ? "sound off" : "sound on");
+    soundToggle.setAttribute("aria-pressed", silent ? "true" : "false");
+  }
+  if (soundToggle) {
+    renderSoundToggle();
+    soundToggle.addEventListener("click", () => {
+      // a returning visitor skipped the entry click, so the audio may not
+      // exist yet — this click is a real gesture, so it can be born here
+      if (!Heartbeat.ctx) {
+        Heartbeat.unlock();
+        Heartbeat.setMuted(false);
+        Heartbeat.start();
+      } else {
+        Heartbeat.setMuted(!Heartbeat.muted);
+      }
+      renderSoundToggle();
+    });
+  }
+
+  /* ---------- the single way out: "works", after 8 seconds ---------- */
+  let exitTimer = null;
+  function scheduleCaveExit() {
+    if (!caveExit || exitTimer) return;
+    exitTimer = setTimeout(() => caveExit.classList.add("visible"), 8000);
+  }
+  if (caveExit) {
+    caveExit.addEventListener("click", (e) => {
+      e.preventDefault();
+      transitionTo(caveExit.getAttribute("href"));
+    });
   }
 
   function startCavePhase() {
@@ -516,10 +683,11 @@
     if (caveViewport) caveViewport.style.display = "block";
     if (canvas) canvas.style.display = "block";
     if (caveHeart) caveHeart.style.display = "block";
-    if (caveCompass) caveCompass.style.display = "block";
+    if (soundToggle) soundToggle.classList.add("visible");
+    renderSoundToggle();
     centerCaveScroll();
     startTorch();
-    showCaveHintOnce();
+    scheduleCaveExit();
     // the cave is now visible — this is the moment the heartbeat begins,
     // never earlier, so nothing plays during the entry screen or tear
     try {
@@ -533,7 +701,6 @@
   if (entryScreen && sessionStorage.getItem("faro_entered") === "1") {
     entryScreen.style.display = "none";
     startCavePhase();
-    if (caveNav) caveNav.classList.add("visible");
   }
 
   function enterCave() {
@@ -562,9 +729,6 @@
       setTimeout(() => {
         entryScreen.style.display = "none";
       }, 800);
-      setTimeout(() => {
-        if (caveNav) caveNav.classList.add("visible");
-      }, 2400);
     }, 1200);
   }
 

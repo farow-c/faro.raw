@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>faro.raw</title>
 <meta name="description" content="faro.raw — graphite, shadow, and the body as language.">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
 
@@ -23,7 +23,7 @@
       <div class="entry-half-inner" style="background-image:url('assets/works/see-for-me.jpg');"></div>
     </div>
   </div>
-  <div class="enter-label" data-i18n="enter">enter ?</div>
+  <div class="enter-label" data-i18n="enter">enter.</div>
 </div>
 
 <!-- ============ PHASE 2: CAVE ============ -->
@@ -33,26 +33,14 @@
 <img id="cave-heart" class="cave-heart-bg" src="assets/heart.png" alt="">
 <canvas id="torch-canvas" style="display:none; position:fixed; inset:0; z-index:2; pointer-events:none;"></canvas>
 
-<div id="cave-hint" class="cave-hint">— move your torch to explore —</div>
+<button id="sound-toggle" class="sound-toggle" type="button" aria-label="sound on" aria-pressed="false">
+  <svg class="icon-on" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 21.2 10.6 20C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.6L12 21.2z"/></svg>
+  <svg class="icon-off" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 21.2 10.6 20C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.6L12 21.2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 3 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+</button>
 
-<div id="cave-compass" class="cave-compass" aria-hidden="true">
-  <span class="arrow-up">↑</span>
-  <span class="arrow-down">↓</span>
-  <span class="arrow-left">←</span>
-  <span class="arrow-right">→</span>
-</div>
+<a id="cave-exit" class="cave-exit" href="works.html" data-i18n="nav_works">works</a>
 
-<nav id="cave-nav" class="cave-nav">
-  <a href="works.html" data-transition>works</a>
-  <span class="sep">/</span>
-  <a href="about.html" data-transition>about</a>
-  <span class="sep">/</span>
-  <a href="contact.html" data-transition>contact</a>
-  <span class="sep">/</span>
-  <a href="commissions.html" data-transition>commissions</a>
-</nav>
-
-<script src="js/i18n.js?v=6"></script>
-<script src="js/cave.js?v=15"></script>
+<script src="js/i18n.js?v=7"></script>
+<script src="js/cave.js?v=16"></script>
 </body>
 </html>
