@@ -1,6 +1,22 @@
 (function () {
   "use strict";
 
+  /* ---------- SHOP ----------
+     Replace SHOP_URL_A_REMPLACER by the real shop address (https://…).
+     Until then the "shop / boutique" link stays hidden everywhere. */
+  const SHOP_URL = "SHOP_URL_A_REMPLACER";
+  const shopReady = /^https?:\/\//i.test(SHOP_URL);
+  document.querySelectorAll("#shop-link, .shop-link").forEach((a) => {
+    if (shopReady) {
+      a.href = SHOP_URL;
+      a.hidden = false;
+    } else {
+      a.hidden = true;
+      a.removeAttribute("href");
+    }
+  });
+  document.querySelectorAll(".shop-sep").forEach((s) => { s.hidden = !shopReady; });
+
   /* ---------- page entrance fade ---------- */
   document.documentElement.style.visibility = "visible";
   requestAnimationFrame(() => document.body.classList.add("page-ready"));
