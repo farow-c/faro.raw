@@ -383,9 +383,17 @@ body.page-ready {
   margin-bottom: 1.4em;
 }
 
-.about-wrap .about-soon {
-  font-style: italic;
-  opacity: 0.4;
+.about-text p {
+  margin-bottom: 2.2em; /* one block per paragraph, room between them */
+}
+
+/* the last line stands apart, in blood red */
+.about-text .about-last {
+  margin-top: 3.2em;
+  margin-bottom: 0;
+  color: var(--color-blood);
+  font-size: 20px;
+  opacity: 1;
 }
 
 .heart-mark {
