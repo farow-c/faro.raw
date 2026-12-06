@@ -399,13 +399,6 @@ body.page-ready {
   opacity: 1;
 }
 
-.heart-mark {
-  margin-top: 3rem;
-  font-size: 10px;
-  letter-spacing: 0.5em;
-  color: var(--color-blood);
-}
-
 /* ---------- CONTACT PAGE ---------- */
 .contact-wrap {
   min-height: 100vh;
@@ -914,6 +907,86 @@ body.page-ready {
 .about-text .crown-mark + .about-last {
   margin-top: 0;
   text-align: center;
+}
+
+/* ============================================================
+   VISUAL SIGNATURES
+   ============================================================ */
+
+/* two hands that almost touch: the site's signature, used as a quiet
+   divider between sections and above the footer. Never in the cave. */
+.hands-mark {
+  display: block;
+  width: 48px;
+  height: 12px;
+  margin: 3.5rem auto;
+  opacity: 0.7;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 24' fill='none' stroke='%23E8E0D0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg id='h' transform='translate(4.4 0)'%3E%3Cpath d='M1 11.2 C7 10.6 12 10.4 17 10.2 C21 8.6 25 8.4 29 9.3 L40.5 10.4 C42.3 10.6 42.6 12.3 40.8 12.4 L30.5 12.3'/%3E%3Cpath d='M1 18.2 C7 18.4 12 18.6 17 18.4 C21.5 18.6 25 18.4 28.4 17.6'/%3E%3Cpath d='M30.5 12.3 C32.6 12.6 32.8 14.4 30.8 14.6 L28.6 14.6 C30.3 14.9 30.4 16.5 28.7 16.7 L27 16.7 C28.6 17 28.6 18.4 27 18.4'/%3E%3Cpath d='M22.5 11.3 C25 12 26.5 13 28.6 14.6'/%3E%3Cpath d='M3 12.6 L3 17 M5 12.4 L5 17.2' stroke-width='.8' opacity='.6'/%3E%3Cpath d='M33 11.1 L36 11.4 M18.5 12.5 C20.2 13.5 21 15 21.6 16.6' stroke-width='.8' opacity='.6'/%3E%3C/g%3E%3Cuse href='%23h' transform='translate(96 1.2) scale(-1 1)'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* engraved double frame around the artwork on work pages: outer bone
+   hairline, a small inset, the image's own inner hairline, and tiny
+   corner marks. The frame sits outside the image, never over it. */
+.work-detail-image {
+  position: relative;
+  padding: 9px;
+  border: 1px solid rgba(var(--bone-rgb), 0.45);
+}
+
+.work-detail-image img {
+  border: 1px solid rgba(var(--bone-rgb), 0.3);
+}
+
+.work-detail-image::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  --c: rgba(var(--bone-rgb), 0.75);
+  background:
+    linear-gradient(var(--c), var(--c)) left top / 11px 1px,
+    linear-gradient(var(--c), var(--c)) left top / 1px 11px,
+    linear-gradient(var(--c), var(--c)) right top / 11px 1px,
+    linear-gradient(var(--c), var(--c)) right top / 1px 11px,
+    linear-gradient(var(--c), var(--c)) left bottom / 11px 1px,
+    linear-gradient(var(--c), var(--c)) left bottom / 1px 11px,
+    linear-gradient(var(--c), var(--c)) right bottom / 11px 1px,
+    linear-gradient(var(--c), var(--c)) right bottom / 1px 11px;
+  background-repeat: no-repeat;
+}
+
+/* footer: hands divider + HE(ART) signature */
+.site-footer {
+  text-align: center;
+  padding: 0 1.5rem 3rem;
+}
+
+.site-footer .hands-mark {
+  margin: 1rem auto 1.4rem;
+}
+
+.heart-sign {
+  font-family: var(--font-title);
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bone);
+  opacity: 0.6;
+}
+
+.entry-signature {
+  position: relative;
+}
+
+/* under the faro.raw signature, without adding height to the entry screen */
+.entry-signature .heart-sign {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  margin-top: 0.5rem;
+  white-space: nowrap;
 }
 
 .sr-only {
