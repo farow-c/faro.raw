@@ -329,11 +329,11 @@
 
   let torchX = window.innerWidth / 2;
   let torchY = window.innerHeight / 2;
-  // torch radius: 180px at rest, widening to 240px when drawn toward a
-  // work (mobile keeps the same 4:3 ratio on its larger base light)
-  const RADIUS_REST = isTouchPrimary ? 220 : 180;
-  const RADIUS_DRAWN = isTouchPrimary ? 293 : 240;
-  const MAGNET_RANGE = 150; // px from a work's center where the pull begins
+  // torch radius: 240px (was 180px). Mobile keeps the same 4:3 ratio
+  // on its larger base light. It swells a touch when drawn to a work.
+  const RADIUS_REST = isTouchPrimary ? 293 : 240;
+  const RADIUS_DRAWN = isTouchPrimary ? 310 : 254;
+  const MAGNET_RANGE = 150; // px between the cursor and a work's edge where the pull begins
   let litX = torchX; // where the light actually is (lags behind the pointer)
   let litY = torchY;
   let radiusNow = RADIUS_REST;
@@ -472,19 +472,18 @@
     // read node positions once per frame
     const rects = caveNodes.map((n) => n.frame.getBoundingClientRect());
 
-    // magnetism: find the nearest work center to where the light is
+    // magnetism: when the cursor comes within 150px of a work (measured
+    // to the work's edge, not its center), the light leans toward it
     let pull = 0; // 0 = free, 1 = right on a work
     let pullX = 0;
     let pullY = 0;
     let nearest = Infinity;
     rects.forEach((r) => {
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      const d = Math.hypot(litX - cx, litY - cy);
+      const d = distToRect(px, py, r);
       if (d < nearest) {
         nearest = d;
-        pullX = cx;
-        pullY = cy;
+        pullX = r.left + r.width / 2;
+        pullY = r.top + r.height / 2;
       }
     });
     if (nearest < MAGNET_RANGE) {
@@ -638,6 +637,7 @@
   const entryScreen = document.getElementById("entry-screen");
   const caveExit = document.getElementById("cave-exit");
   const soundToggle = document.getElementById("sound-toggle");
+  const caveMenu = document.getElementById("cave-menu");
 
   /* ---------- sound toggle: heart = on, crossed heart = off ---------- */
   function renderSoundToggle() {
@@ -676,6 +676,14 @@
       transitionTo(caveExit.getAttribute("href"));
     });
   }
+  if (caveMenu) {
+    caveMenu.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        transitionTo(a.getAttribute("href"));
+      });
+    });
+  }
 
   function startCavePhase() {
     buildCave();
@@ -684,6 +692,7 @@
     if (canvas) canvas.style.display = "block";
     if (caveHeart) caveHeart.style.display = "block";
     if (soundToggle) soundToggle.classList.add("visible");
+    if (caveMenu) caveMenu.classList.add("visible");
     renderSoundToggle();
     centerCaveScroll();
     startTorch();
