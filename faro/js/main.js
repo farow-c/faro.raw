@@ -17,6 +17,61 @@
   });
   document.querySelectorAll(".shop-sep").forEach((s) => { s.hidden = !shopReady; });
 
+  /* ---------- PLATE numbers ----------
+     Numbered in the order of the Works page. On works.html the cards
+     themselves give the order; on a work-*.html page the order comes
+     from works.html (fetched), with this list as an instant fallback. */
+  const WORKS_ORDER = [
+    "pretty-headed",
+    "lying-on-whats-left-of-a-side",
+    "see-for-me",
+    "prey",
+    "scratching-the-right-spot",
+    "cafard",
+    "shattering-with-her-world",
+    "le-coeur-sur-la-main",
+    "was-it-you",
+    "eye-contact",
+    "friend",
+    "stoic-grace",
+    "knights-best-friend",
+    "ryo",
+    "knight",
+    "as-one",
+    "une-belle-brochette",
+    "portrait",
+    "faith"
+  ];
+
+  function setPlate(el, n) {
+    el.setAttribute("data-plate", n);
+    if (typeof i18n !== "undefined") i18n.apply();
+  }
+
+  const pageFile = location.pathname.split("/").pop() || "index.html";
+  document.querySelectorAll(".work-card").forEach((card, i) => {
+    const plate = card.querySelector("[data-plate]");
+    if (plate) plate.setAttribute("data-plate", i + 1);
+  });
+  const detailPlate = document.querySelector(".work-detail-wrap [data-plate]");
+  const slugMatch = pageFile.match(/^work-(.+)\.html$/);
+  if (detailPlate && slugMatch) {
+    const slug = slugMatch[1];
+    const idx = WORKS_ORDER.indexOf(slug);
+    if (idx >= 0) detailPlate.setAttribute("data-plate", idx + 1);
+    if (window.fetch && location.protocol.startsWith("http")) {
+      fetch("works.html", { cache: "no-cache" })
+        .then((r) => (r.ok ? r.text() : ""))
+        .then((html) => {
+          const order = Array.from(html.matchAll(/class="work-card"[^>]*href="work-([^"]+)\.html"|href="work-([^"]+)\.html"[^>]*class="work-card"/g))
+            .map((m) => m[1] || m[2]);
+          const i = order.indexOf(slug);
+          if (i >= 0 && i !== idx) setPlate(detailPlate, i + 1);
+        })
+        .catch(() => { /* keep the fallback number */ });
+    }
+  }
+
   /* ---------- page entrance fade ---------- */
   document.documentElement.style.visibility = "visible";
   requestAnimationFrame(() => document.body.classList.add("page-ready"));

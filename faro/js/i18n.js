@@ -6,6 +6,7 @@ const translations = {
     nav_contact: "contact",
     nav_commissions: "commissions",
     nav_shop: "shop",
+    plate: "plate",
     works_header: "works.",
     about_title: "faro.raw",
     // final About text, validated by faro. One paragraph per block,
@@ -50,6 +51,7 @@ const translations = {
     nav_contact: "contact",
     nav_commissions: "commandes",
     nav_shop: "boutique",
+    plate: "planche",
     works_header: "œuvres.",
     about_title: "faro.raw",
     "about.text": "Je cherche le beau dans ce qui n'est pas censé l'être, même dans ce qui fait mal.\n\nJe dessine ce qu'on ressent trop fort pour le dire. L'amour en fait partie, parmi d'autres : aimer si fort qu'on se perd, se perdre dans l'autre.\n\nLes sentiments nous submergent, et submergent ceux qui nous entourent. Notre identité ne fait plus qu'une avec ce qu'on ressent.\n\nLe corps dit ce que les mots n'arrivent pas à dire.\n\nIl suffit de regarder.",
@@ -106,6 +108,11 @@ const i18n = {
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       el.textContent = this.t(key);
+    });
+    // anatomical plate captions: "PLATE 07" / "PLANCHE 07"
+    document.querySelectorAll("[data-plate]").forEach((el) => {
+      const n = parseInt(el.getAttribute("data-plate"), 10);
+      el.textContent = n > 0 ? `${this.t("plate")} ${String(n).padStart(2, "0")}` : "";
     });
     // optional text: shown only when filled in for the current language
     // (or, failing that, in English); otherwise the element stays hidden
