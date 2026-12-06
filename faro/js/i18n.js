@@ -8,7 +8,9 @@ const translations = {
     nav_shop: "shop",
     works_header: "works.",
     about_title: "faro.raw",
-    about_soon: "— text coming soon —",
+    // final About text, validated by faro. One paragraph per block,
+    // separated by a blank line; the last block is set apart (blood red).
+    "about.text": "I look for beauty in what isn't supposed to be beautiful, even in what hurts.\n\nI draw what we feel too strongly to say. Love is part of it, among others: loving so hard you lose yourself, getting lost in the other.\n\nFeelings overwhelm us, and overwhelm the people around us. Our identity becomes one with what we feel.\n\nThe body says what words can't.\n\nYou just have to look.",
     contact_header: "contact.",
     commissions_header: "commissions.",
     commissions_status: "Commissions are currently closed.",
@@ -29,7 +31,7 @@ const translations = {
     nav_shop: "boutique",
     works_header: "œuvres.",
     about_title: "faro.raw",
-    about_soon: "— texte à venir —",
+    "about.text": "Je cherche le beau dans ce qui n'est pas censé l'être, même dans ce qui fait mal.\n\nJe dessine ce qu'on ressent trop fort pour le dire. L'amour en fait partie, parmi d'autres : aimer si fort qu'on se perd, se perdre dans l'autre.\n\nLes sentiments nous submergent, et submergent ceux qui nous entourent. Notre identité ne fait plus qu'une avec ce qu'on ressent.\n\nLe corps dit ce que les mots n'arrivent pas à dire.\n\nIl suffit de regarder.",
     contact_header: "contact.",
     commissions_header: "commandes.",
     commissions_status: "Les commandes sont actuellement fermées.",
@@ -62,6 +64,23 @@ const i18n = {
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       el.textContent = this.t(key);
+    });
+    // multi-paragraph text: blank-line separated blocks become <p>s,
+    // the last one set apart. An optional <template data-before-last>
+    // inside the element is cloned just above that last line.
+    document.querySelectorAll("[data-i18n-paras]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-paras");
+      const tpl = el.querySelector("template[data-before-last]");
+      const blocks = this.t(key).split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+      el.querySelectorAll(":scope > :not(template)").forEach((n) => n.remove());
+      blocks.forEach((text, i) => {
+        const last = i === blocks.length - 1 && blocks.length > 1;
+        if (last && tpl) el.appendChild(tpl.content.cloneNode(true));
+        const p = document.createElement("p");
+        p.textContent = text;
+        if (last) p.className = "about-last";
+        el.appendChild(p);
+      });
     });
     document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
       const key = el.getAttribute("data-i18n-placeholder");
