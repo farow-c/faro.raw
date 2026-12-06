@@ -208,6 +208,7 @@ body.page-ready {
   opacity: 1;
 }
 
+[hidden],
 #shop-link[hidden] {
   display: none;
 }

@@ -21,6 +21,27 @@ const translations = {
     back_to_works: "← works",
     contact_instagram: "Instagram — @faro.raw",
     contact_tiktok: "TikTok — @faro.raw",
+
+    // work descriptions — EN. Leave "" to hide the paragraph.
+    "work.pretty-headed.desc": "",
+    "work.lying-on-whats-left-of-a-side.desc": "",
+    "work.see-for-me.desc": "",
+    "work.prey.desc": "",
+    "work.scratching-the-right-spot.desc": "",
+    "work.cafard.desc": "",
+    "work.shattering-with-her-world.desc": "",
+    "work.le-coeur-sur-la-main.desc": "",
+    "work.was-it-you.desc": "",
+    "work.eye-contact.desc": "",
+    "work.friend.desc": "",
+    "work.stoic-grace.desc": "",
+    "work.knights-best-friend.desc": "",
+    "work.ryo.desc": "",
+    "work.knight.desc": "",
+    "work.as-one.desc": "",
+    "work.une-belle-brochette.desc": "",
+    "work.portrait.desc": "",
+    "work.faith.desc": "",
   },
   fr: {
     enter: "entrer.",
@@ -42,6 +63,27 @@ const translations = {
     back_to_works: "← œuvres",
     contact_instagram: "Instagram — @faro.raw",
     contact_tiktok: "TikTok — @faro.raw",
+
+    // work descriptions — FR. Leave "" to hide the paragraph.
+    "work.pretty-headed.desc": "",
+    "work.lying-on-whats-left-of-a-side.desc": "",
+    "work.see-for-me.desc": "",
+    "work.prey.desc": "",
+    "work.scratching-the-right-spot.desc": "",
+    "work.cafard.desc": "",
+    "work.shattering-with-her-world.desc": "",
+    "work.le-coeur-sur-la-main.desc": "",
+    "work.was-it-you.desc": "",
+    "work.eye-contact.desc": "",
+    "work.friend.desc": "",
+    "work.stoic-grace.desc": "",
+    "work.knights-best-friend.desc": "",
+    "work.ryo.desc": "",
+    "work.knight.desc": "",
+    "work.as-one.desc": "",
+    "work.une-belle-brochette.desc": "",
+    "work.portrait.desc": "",
+    "work.faith.desc": "",
   }
 };
 
@@ -64,6 +106,15 @@ const i18n = {
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       el.textContent = this.t(key);
+    });
+    // optional text: shown only when filled in for the current language
+    // (or, failing that, in English); otherwise the element stays hidden
+    document.querySelectorAll("[data-i18n-optional]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-optional");
+      const cur = translations[this.current] || {};
+      const text = ((cur[key] || translations.en[key] || "") + "").trim();
+      el.textContent = text;
+      el.hidden = !text;
     });
     // multi-paragraph text: blank-line separated blocks become <p>s,
     // the last one set apart. An optional <template data-before-last>
