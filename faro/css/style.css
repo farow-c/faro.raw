@@ -1,11 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap');
-
 :root {
   --color-void: #080808;
   --color-bone: #E8DDD0;
   --color-blood: #9B1C1C;
   --color-ash: #2A2A2A;
   --color-flesh: #1A1414;
+  --color-text: rgba(232,224,208,0.86); /* running text: light on black */
+  --font-title: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 * {
@@ -39,9 +39,22 @@ a {
   text-decoration: none;
 }
 
-.impact {
-  font-family: "IM Fell English", Georgia, serif;
-  font-style: italic;
+/* ---------- Typography: every title in CAPITALS, Helvetica Neue Bold ---------- */
+.impact,
+h1, h2, h3,
+.work-title,
+.work-detail-title,
+.work-node .label {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* running text stays in normal case, light on black */
+p {
+  text-transform: none;
 }
 
 /* ---------- Film grain overlay ---------- */
@@ -183,14 +196,15 @@ body.page-ready {
   position: absolute;
   top: 6.5rem;
   left: 3rem;
-  font-size: 17px;
-  opacity: 0.35;
+  font-size: 40px;
+  line-height: 1;
+  opacity: 0.9;
 }
 
 /* ---------- WORKS PAGE ---------- */
 .works-wrap {
   min-height: 100vh;
-  padding: 8rem 3rem 4rem;
+  padding: 11rem 3rem 4rem;
 }
 
 .masonry {
@@ -260,10 +274,11 @@ body.page-ready {
 }
 
 .work-card .work-title {
-  margin-top: 0.6rem;
-  font-size: 13px;
+  margin-top: 0.7rem;
+  font-size: 20px;
+  line-height: 1.15;
   color: var(--color-blood);
-  opacity: 0.65;
+  opacity: 0.9;
 }
 
 /* ---------- WORK DETAIL PAGE ---------- */
@@ -310,21 +325,18 @@ body.page-ready {
 }
 
 .work-detail-title {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-style: italic;
-  font-weight: normal;
-  font-size: 18px;
+  font-size: 40px;
+  line-height: 1.05;
   color: var(--color-blood);
-  opacity: 0.85;
+  opacity: 0.95;
 }
 
 .work-detail-description {
   margin-top: 2rem;
   max-width: 480px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.8;
-  color: var(--color-blood);
-  opacity: 0.5;
+  color: var(--color-text);
 }
 
 /* ---------- ABOUT PAGE ---------- */
@@ -338,15 +350,15 @@ body.page-ready {
 }
 
 .about-wrap h1 {
-  font-size: 28px;
-  font-weight: normal;
+  font-size: 40px;
+  line-height: 1.05;
   margin-bottom: 3rem;
 }
 
 .about-wrap p {
   font-size: 18px;
   line-height: 1.9;
-  opacity: 0.8;
+  color: var(--color-text);
   margin-bottom: 1.4em;
 }
 
@@ -424,6 +436,7 @@ body.page-ready {
 .commissions-wrap p {
   font-size: 18px;
   line-height: 1.8;
+  color: var(--color-text);
   margin-bottom: 1.4em;
 }
 
@@ -722,6 +735,13 @@ body.page-ready {
     width: 160px;
     height: 213px;
   }
+}
+
+@media (max-width: 600px) {
+  .page-header { left: 1.5rem; top: 6rem; }
+  .works-wrap { padding: 10rem 1.5rem 3rem; }
+  .back-arrow { left: 1.5rem; }
+  .work-detail-title { word-break: break-word; }
 }
 
 .sr-only {
