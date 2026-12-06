@@ -21,6 +21,12 @@ html, body {
   min-height: 100%;
 }
 
+/* the root keeps the black; body is see-through so the stone texture
+   (z-index -1) shows between the two */
+body {
+  background: transparent;
+}
+
 body {
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-style: italic;
@@ -57,15 +63,30 @@ p {
   text-transform: none;
 }
 
-/* ---------- Film grain overlay ---------- */
+/* ---------- Cracked plaster / stone texture ----------
+   Procedural, no image file: one SVG (feTurbulence + diffuse lighting
+   for the plaster relief, a thin contour band of a second noise for the
+   cracks), rasterised once by the browser and tiled. It sits BEHIND the
+   content (z-index -1), so it never veils the artworks or the text. */
 .grain-overlay {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: -1;
   pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.06;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='760'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.007 .011' numOctaves='4' seed='19' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='table' tableValues='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='.8'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='430' height='430'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018 .026' numOctaves='5' seed='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='2.4' lighting-color='%23e8e0d0'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='.55'/%3E%3C/svg%3E");
+  /* two tiles of unrelated sizes, so the pattern never visibly repeats */
+  background-size: 760px 760px, 430px 430px;
+}
+
+/* lighter on phones: smaller tiles cost less memory, lower contrast */
+@media (max-width: 600px), (pointer: coarse) {
+  .grain-overlay {
+    opacity: 0.045;
+    background-size: 620px 620px, 360px 360px;
+  }
 }
 
 /* ---------- Page fade transition ---------- */
