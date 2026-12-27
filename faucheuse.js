@@ -8,7 +8,7 @@ const prof=(P,t)=>{const x=t*(P.length-1),i=Math.min(P.length-2,Math.floor(x)),f
 const TAU=Math.PI*2,root=new T.Group,body=new T.Group,M=(g,m,p=body)=>{const o=new T.Mesh(g,m);p.add(o);return o};root.add(body);
 const cloth=mat({col:.115,rim:.85,cloth:1,tear:.12}),cape=mat({col:.16,rim:.9,cloth:.35,tear:.26}),hoodM=mat({col:.14,rim:1,hs:2.2}),boneM=mat({col:.92,rim:.3,hs:.3}),wood=mat({col:.20,rim:.5,hs:1}),steel=mat({col:.62,rim:.6,spec:2.2,hs:.45}),iron=mat({col:.10,rim:.5,spec:1}),black=new T.MeshBasicMaterial({color:0x000000});
 // tissus drapés dans Blender
-const drap=n=>{const c=TISSU[n],b=Uint8Array.from(atob(c.p),x=>x.charCodeAt(0)),q=new Int16Array(b.buffer);return grid(c.nu,c.nv,(u,v)=>{const i=Math.round(u*c.nu)%c.nu,j=Math.round(v*c.nv),o=(j*c.nu+i)*3;return[q[o]/1000,q[o+1]/1000,q[o+2]/1000]})};
+const drap=n=>{const c=TISSU[n],b=Uint8Array.from(atob(c.p),x=>x.charCodeAt(0)),q=new Int16Array(b.buffer);return grid(c.nu,c.nv,(u,v)=>{const i=Math.round(u*c.nu)%c.nu,j=Math.round(v*c.nv),o=(j*c.nu+i)*3;const e=c.e||1000;return[q[o]/e,q[o+1]/e,q[o+2]/e]})};
 M(drap('robe'),cloth);M(drap('cape'),cape);
 const head=new T.Group;head.position.set(0,.655,.012);body.add(head);M(drap('capuche'),hoodM,head);
 {const v=M(new T.SphereGeometry(.152,28,20),black,head);v.position.set(0,.02,-.03);v.scale.set(1,1.05,1)}
@@ -36,7 +36,7 @@ const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 /* o : t, dt, v (vitesse), yaw (cap monde voulu), focus 0..1, low 0..1 (assise / à genoux), li */
 return{root,lampW,bodyW,headW,get phase(){return ph},get speed(){return sp},face(y){yaw=y},update(o){const{t,dt}=o,E=k=>1-Math.exp(-dt*k);
  sp+=(Math.min(1.25,o.v/1.9)-sp)*E(7);const dy=wrap(o.yaw-yaw);yaw+=dy*E(6.5);root.rotation.y=yaw+tw;ph+=dt*sp*9.2;low+=(o.low-low)*E(2.1);foc+=(o.focus-foc)*E(3.2);
- tn+=((o.turn||0)-tn)*E(6);hi=o.hello||0;rt=o.re?rt+dt:0;for(const k in rw)rw[k]+=((o.re===k?1:0)-rw[k])*E(3);
+ tn+=((o.turn||0)-tn)*E(2.6);hi+=((o.hello||0)-hi)*E(7);rt=o.re?rt+dt:0;for(const k in rw)rw[k]+=((o.re===k?1:0)-rw[k])*E(3);
  const W4=(a,b,c,d)=>ss(a,b,rt)*(1-ss(c,d,rt)),g1=W4(.4,1.2,3.8,4.7),g2=W4(.5,1.1,5.0,6.0);
  const bow=rw.salut*ss(.5,1.2,rt)*(1-ss(2.6,3.5,rt)),pk=rt%6.5,peur=rw.peur*(ss(.6,1,pk)*(1-ss(1.9,2.3,pk))-ss(3.1,3.5,pk)*(1-ss(4.4,4.8,pk)));tw=rw.coeur*g1*2.45+rw.cache*g2*2.7+peur*1.05+rw.salut*W4(.2,.7,3.4,4.2)*.75;
  const s=Math.sin(ph),c=Math.cos(ph),br=Math.sin(t*1.45),w=Math.min(1,sp);
@@ -46,13 +46,13 @@ return{root,lampW,bodyW,headW,get phase(){return ph},get speed(){return sp},face
  for(const m of[cloth,cape]){m.uniforms.sway.value.set(sway.y,sway.x);m.uniforms.step.value.set(ph,w);m.uniforms.low.value=low}
  // elle regarde autour d'elle quand elle s'arrête
  lt-=dt;if(lt<0){lt=1.6+h(t)*2.8;lk=w<.2&&foc<.4&&low<.6?(h(t,3)-.5)*1.5:0}if(w>.3||foc>.4||Math.abs(o.turn||0)>.1||hi>.01)lk=0;look+=(lk-look)*E(2.6);
- head.rotation.set(-.30*foc*(1-low)*(1-rw.cache)*(1-bow)*(1-Math.abs(peur))+low*.34+w*.05+br*.012+rw.cache*.34+bow*.25-Math.abs(tn)*.16,look+dy*.22+tn+peur*1.25,-s*.05*w+look*.08+rw.penche*.24*ss(.3,1.1,rt)+hi*.16);head.position.y=.655+br*.003-low*.012;
+ head.rotation.set(-.30*foc*(1-low)*(1-rw.cache)*(1-bow)*(1-Math.abs(peur))+low*.34+w*.05+br*.012+rw.cache*.34+bow*.25-Math.abs(tn)*.16,look+dy*.22+tn+peur*1.25,-s*.05*w+look*.08+rw.penche*.24*ss(.3,1.1,rt)+hi*(.15+Math.sin(t*7.2)*.03));head.position.y=.655+br*.003-low*.012;
  const bl=(t%4.3)<.13||(t%7.1)<.11?.12:1;for(const e of eyes)e.scale.y=1.35*bl*(1-hi*.35)*(1-rw.cache*.55);eyeM.color.setRGB(1,.94,.84).multiplyScalar(.35+.65*Math.min(1,o.li));
  for(const f of feet){const k=f.userData.k,a=ph+(k>0?0:Math.PI);f.position.set(k*.075,Math.max(0,Math.sin(a))*.050*w,Math.cos(a)*.085*w+.045+low*.09);f.rotation.x=-Math.max(0,Math.sin(a))*.35*w}
  // faux portée comme un bâton, penchée vers l'extérieur face à une oeuvre
  const tilt=-.10-foc*.20-low*.05+s*.022*w;scy.position.set(.215+foc*.03,.0+low*.165-(Math.abs(c)*.012)*w,.10+c*.018*w);scy.rotation.set(.03+w*.05,-.62+foc*.45,tilt,'ZXY');
  const gr=V(0,.42+foc*.03,.004).applyEuler(scy.rotation).add(scy.position);hR.position.copy(gr);hR.rotation.set(-1.2,.2,-.5);
- const lh=V(-.205-foc*.0,.335+s*.012*w+foc*.10-low*.02,.045-c*.062*w+foc*.12+low*.10);const wv_=Math.sin(t*8.5);lh.lerp(V(-.015,.455,.225),rw.coeur*Math.max(g1,.0));lh.lerp(V(-.045,.43,.215),Math.min(1,rw.salut));lh.lerp(V(-.055,.615,.185),rw.cache);lh.lerp(V(-.275+wv_*.035,.735,.07),hi);hL.position.copy(lh);{const g=Math.max(rw.coeur*g1,rw.salut);hL.rotation.set((-.3-foc*1.1-c*.3*w)*(1-hi)*(1-g)+hi*3.05-g*.2-rw.cache*1.2,0,.25*(1-g)+g*1.35+hi*(-.25+wv_*.38))}
+ const lh=V(-.205-foc*.0,.335+s*.012*w+foc*.10-low*.02,.045-c*.062*w+foc*.12+low*.10);const wv_=Math.sin(t*7.2);hL.scale.setScalar(1+hi*.55);lh.lerp(V(-.015,.455,.225),rw.coeur*Math.max(g1,.0));lh.lerp(V(-.045,.43,.215),Math.min(1,rw.salut));lh.lerp(V(-.055,.615,.185),rw.cache);lh.lerp(V(-.305+wv_*.055,.790,.09),hi);hL.position.copy(lh);{const g=Math.max(rw.coeur*g1,rw.salut);hL.rotation.set((-.3-foc*1.1-c*.3*w)*(1-hi)*(1-g)+hi*3.05-g*.2-rw.cache*1.2,0,.25*(1-g)+g*1.35+hi*(-.15+wv_*.55))}
  const inR=gr.clone().lerp(V(.13,.50,.02),.14),inL=lh.clone().lerp(V(-.13,.50,.02),.14);aim(sR,V(.115,.515,.012),inR);aim(sL,V(-.115,.515,.012),inL);
  // lanterne : vrai pendule
  const acc=(o.v-lv)/Math.max(dt,.004);lv+=(o.v-lv)*E(10);const f0=[-Math.max(-6,Math.min(6,acc))*.10+c*.10*w,dy*1.1+s*.13*w];for(let i=0;i<2;i++){pv[i]+=(-pend[i]*38-pv[i]*1.9+f0[i]*14)*dt;pend[i]=Math.max(-.7,Math.min(.7,pend[i]+pv[i]*dt))}
