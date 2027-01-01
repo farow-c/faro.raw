@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>faro.raw</title>
-<meta name="description" content="Dark expressionist graphite drawings. Body horror, drawn by hand.">
+<meta name="description" content="Dark expressionist graphite drawings, all made by hand. Body horror, medieval imagery, love that goes too far.">
 <link rel="canonical" href="https://faroraw.com/"><link rel="icon" type="image/png" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
 <meta property="og:type" content="website"><meta property="og:title" content="faro.raw"><meta property="og:description" content="You just have to look."><meta property="og:url" content="https://faroraw.com/"><meta property="og:image" content="https://faroraw.com/partage.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#050404">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -355,7 +355,7 @@ $('x2').onclick=()=>{ga.classList.remove('on');cv.focus()};addEventListener('res
 // --- textes, en anglais ; les titres des oeuvres ne changent jamais
 const TX={en:{doc:'A little reaper walks by lantern light through a corridor of flesh',seuil:'You just have to look.',enter:'enter?',tilt:'Touch the drawing, then tilt your phone.',works:'Works',about:'About',contact:'Contact',shop:'Shop',drag:'Drag your finger to walk',arrows:'Arrow keys to walk',son:'Mute',soff:'Unmute',exit:'Leave',prev:'Previous',next:'Next',close:'Close',all:'All works',cta:'About the artist',zoom:'Look closer',
  shopT:'The shop is coming',shop1:'Soon you will be able to buy the works here.',coT:'Write to me',coN:'Your name',coM:'Your email',coX:'Your message',coS:'Send',coC:'Custom commissions: coming soon.',coOff:'Sending will work once the site is live. Your message was not sent.',coOk:'Your email app opens with your message. You just have to send it. If nothing opens, write to the address just below.',coKo:'Your message was not sent. Try again in a moment.',
- ab:["faro.raw","Dark expressionist graphite drawings.","Body horror, drawn by hand."]}};
+ ab:["faro.raw","Dark expressionist graphite drawings, all made by hand.","Body horror, medieval imagery, love that goes too far.","Bodies that say what words can't."]}};
 const lg='en';
 const setL=()=>{const x=TX[lg];document.querySelectorAll('[data-t]').forEach(e=>e.textContent=x[e.dataset.t]);document.querySelectorAll('[data-l]').forEach(e=>e.setAttribute('aria-label',x[e.dataset.l]));$('snd').textContent=mute?x.soff:x.son;$('cos').textContent='';
  $('abx').replaceChildren(...x.ab.map((t,i,a)=>{const p=document.createElement('p');p.textContent=t;if(!i)p.translate=false;return p}))};setL();
