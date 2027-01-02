@@ -369,4 +369,5 @@ window.__set=o=>{if('open'in o){open=o.open;inside=open>0;ti=o.ti??(open>=1?99:0
 // si la machine peine, on baisse la finesse plutôt que la fluidité
 let pq=1,fa=16,fp=0,fc=0;const loop=n=>{if(!window.__stop){if(fp&&n-fp<250&&!document.hidden){fa+=((n-fp)-fa)*.04;if(++fc>70){fc=0;const q=fa>25&&pq>.5?pq-.15:fa<13&&pq<1?pq+.05:pq;if(q!==pq){pq=q;const pr=Math.min(devicePixelRatio||1,W<700?1.5:1.6)*pq;R.setPixelRatio(pr);dust.material.uniforms.px.value=pr*H/720*1.5}}}fp=n;frame()}requestAnimationFrame(loop)};requestAnimationFrame(loop);window.__ready=1;
 }}
-</script></body></html>
+</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "02e52768acca48ce926e0939ce95a56e"}'></script>
+</body></html>
